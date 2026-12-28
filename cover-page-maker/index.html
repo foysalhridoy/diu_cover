@@ -1,0 +1,155 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIU Cover Page Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{margin:14px;padding:14px;font:500 15px 'Space Grotesk',system-ui,sans-serif;color:#171412;background:#f7e3c7;border:4px solid #171412;border-radius:28px}
+body>nav,body>header,body>header *,#pick,#pick *,main,main>div:first-child,main>div:first-child *,#view{box-sizing:border-box}
+body>nav{display:flex;justify-content:space-between;align-items:center;border:3px solid #171412;border-radius:99px;padding:10px 22px;font-weight:700}
+body>nav span:last-child{background:#f26a1b;border:3px solid #171412;border-radius:99px;padding:4px 16px}
+body>header{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:center;padding:18px 0}
+body>header h1{margin:0;font:400 clamp(44px,9.5vw,132px)/.92 'Archivo Black',Impact,sans-serif;text-transform:uppercase;letter-spacing:-2px}
+.info{position:relative;border:3px solid #171412;border-radius:22px;padding:20px}
+.info b{display:block;font:400 18px/1.35 'Archivo Black',sans-serif}
+.info p{border-top:3px solid #171412;padding-top:12px}
+.tag{display:inline-block;background:#fcc43a;border:3px solid #171412;border-radius:99px;padding:6px 14px;font-weight:700}
+.flower{position:absolute;right:-6px;top:-22px;width:74px;height:74px}
+#pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;padding:22px;background:#f792b6;border:3px solid #171412;border-radius:24px}
+#pick button{font:700 14px 'Space Grotesk',sans-serif;color:#171412;background:#fff6e8;border:3px solid #171412;border-radius:18px;padding:10px;cursor:pointer;box-shadow:4px 4px 0 #171412}
+#pick button.on{background:#fcc43a;transform:translate(3px,3px) rotate(-2deg);box-shadow:1px 1px 0 #171412}
+#pick img{width:100%;display:block;margin-bottom:8px;border:2px solid #171412;border-radius:10px;background:#fff}
+main{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+main>div:first-child{background:#62b0a0;border:3px solid #171412;border-radius:24px;padding:18px}
+#form label{display:block;font-weight:700;margin-bottom:12px}
+#form input{width:100%;min-width:0;margin-top:4px;padding:10px 14px;font:500 15px 'Space Grotesk',sans-serif;color:#171412;background:#fff6e8;border:2px solid #171412;border-radius:12px}
+#form input:focus{outline:0;box-shadow:3px 3px 0 #171412}
+.row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+#dl,#pdf{width:100%;margin-top:12px;padding:14px;font:400 16px 'Archivo Black',sans-serif;color:#171412;border:3px solid #171412;border-radius:99px;box-shadow:4px 4px 0 #171412;cursor:pointer;background:#f26a1b}
+#pdf{background:#fcc43a}
+button:focus-visible{outline:3px dashed #171412;outline-offset:4px}
+#view{overflow:auto;min-height:500px;background:#f26a1b;border:3px solid #171412;border-radius:24px}
+#view .docx-wrapper{background:transparent}
+#view section.docx{color:#000;font-weight:400;line-height:normal}
+@media(max-width:800px){body{margin:6px;padding:10px}body>header,main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){#pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}}
+@media(max-width:800px){body>header{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}body>header h1{font-size:clamp(26px,9.5vw,76px);letter-spacing:-1px}.info{padding:12px;font-size:12px}.info b{font-size:14px}.info p{padding-top:8px;margin:8px 0}.tag{padding:4px 8px;font-size:11px}.flower{width:44px;height:44px;top:-18px}}
+.row input:first-of-type{flex:2}.row input{flex:1}
+body>nav span{white-space:nowrap}
+@media(max-width:800px){#form input{font-size:16px}main{gap:12px}main>div:first-child{padding:12px}#view{min-height:0}}
+@media(max-width:400px){body{margin:4px;padding:7px;border-width:3px;border-radius:20px}body>nav{padding:7px 10px;font-size:13px}body>header h1{font-size:9vw}#pick{gap:9px;padding:9px}#pick button{font-size:12px;padding:6px}}
+body{box-shadow:8px 8px 0 #171412}
+html{background:#e9cfa9;min-height:100%;scrollbar-width:none}
+html::before{content:"";position:fixed;top:-18px;left:-18px;right:0;bottom:0;z-index:-1;pointer-events:none;background:radial-gradient(#17141222 1.5px,transparent 1.6px) 0 0/18px 18px}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+body>nav{background:#fff6e8;box-shadow:4px 4px 0 #171412}
+.info{background:#fff6e8;box-shadow:6px 6px 0 #171412}
+.flower{animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pick,main>div:first-child,#view{box-shadow:5px 5px 0 #171412}
+#pick,main>div:first-child,#view{position:relative;margin-top:22px}
+main{margin-top:0}
+#pick{padding-top:30px}main>div:first-child{padding-top:30px}
+#view{padding-top:18px;background-image:radial-gradient(#17141233 2px,transparent 2px);background-size:16px 16px}
+#pick::before,main>div:first-child::before,#view::before{position:absolute;top:-15px;left:18px;z-index:2;padding:4px 14px;border:3px solid #171412;border-radius:99px;background:#fff6e8;color:#171412;font:400 12px 'Archivo Black',sans-serif;white-space:nowrap;transform:rotate(-2deg)}
+#pick::before{content:"★ 1. PICK A TEMPLATE"}main>div:first-child::before{content:"★ 2. FILL YOUR DETAILS"}#view::before{content:"★ 3. LIVE PREVIEW";top:8px}
+#view{padding-top:36px}
+#view canvas{border:2px solid #171412;box-shadow:6px 6px 0 #17141255}
+#pick button,#dl,#pdf{transition:transform .12s,box-shadow .12s}
+@media(hover:hover){#pick button:hover{transform:translateY(-4px) rotate(1deg);box-shadow:6px 8px 0 #171412}#dl:hover,#pdf:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #171412}}
+@media(prefers-reduced-motion:reduce){#pick button,#dl,#pdf{transition:none}}
+@media(max-width:400px){body{box-shadow:4px 4px 0 #171412}}
+@media print{body{margin:0;padding:0;border:0;background:#fff}body>nav,body>header,#pick,main>div:first-child{display:none!important}
+main{display:block;margin:0}#view{border:0;border-radius:0;background:none;overflow:visible;min-height:0}
+#view .docx-wrapper{display:block;padding:0}#view section.docx{margin:0!important;box-shadow:none!important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#view canvas{display:block;width:calc(100% - 28px);max-width:800px;height:auto;margin:14px auto;background:#fff}
+body>header h1 b{font-weight:400;white-space:nowrap;}
+</style></head><body>
+<nav><span>DIU · CSE</span><span>Free for students</span></nav>
+<header><h1 aria-label="Cover Page Maker"><b aria-hidden="true" data-t="Cover">Cover</b><br><b aria-hidden="true" data-t="Page">Page</b><br><b aria-hidden="true" data-t="Maker">Maker</b></h1><div class="info">
+<svg class="flower" viewBox="0 0 100 100" aria-hidden="true"><g fill="#f792b6" stroke="#171412" stroke-width="3"><circle cx="50" cy="20" r="17"/><circle cx="76" cy="35" r="17"/><circle cx="76" cy="65" r="17"/><circle cx="50" cy="80" r="17"/><circle cx="24" cy="65" r="17"/><circle cx="24" cy="35" r="17"/><circle cx="50" cy="50" r="24" fill="#fcc43a"/></g><path d="M38 56q12 12 24 0M42 40v7M58 40v7" fill="none" stroke="#171412" stroke-width="4" stroke-linecap="round"/></svg>
+<b>Pick.<br>Fill.<br>Submit.</b><p>Select a template, fill in your details, and download it as Word or PDF.</p><span class="tag">Lab report + assignment</span></div></header>
+<div id="pick"></div><main><div><div id="form"></div><button id="dl">Word (.docx) download</button><button id="pdf">PDF download</button></div><div id="view"></div></main>
+<script>
+const T={"single": {"name": "Top Sheet (Single)", "file": "Top_Sheet_Single.docx", "doc": "templates/single.docx", "img": "templates/single.jpg", "w": 595.3, "h": 841.9, "spots": [[0, 135.1, 231.0, 12.0, 0, 160.0, "Times New Roman"], [1, 372.2, 231.0, 12.0, 0, 162.8, "Times New Roman"], [2, 116.4, 252.8, 12.0, 0, 178.8, "Times New Roman"], [3, 348.4, 252.8, 12.0, 0, 186.7, "Times New Roman"], [4, 126.1, 274.7, 12.0, 0, 409.0, "Times New Roman"], [5, 237.1, 333.4, 12.0, 0, 254.6, "Times New Roman"], [6, 237.1, 349.5, 12.0, 0, 254.6, "Times New Roman"], [7, 135.9, 413.1, 12.0, 0, 121.4, "Times New Roman"], [8, 265.6, 413.1, 12.0, 0, 225.7, "Times New Roman"], [7, 91.5, 567.2, 11.0, 0, 87.5, "Times New Roman"]], "thumb": "templates/single-thumb.jpg"}, "rubric": {"name": "Top Sheet (Group)", "file": "Top_Sheet_Group.docx", "doc": "templates/rubric.docx", "img": "templates/rubric.jpg", "w": 595.3, "h": 841.9, "spots": [[0, 135.0, 232.3, 12.0, 0, 159.8, "Times New Roman"], [1, 369.4, 232.3, 12.0, 0, 165.6, "Times New Roman"], [2, 116.7, 254.2, 12.0, 0, 178.2, "Times New Roman"], [3, 348.7, 254.2, 12.0, 0, 186.3, "Times New Roman"], [4, 123.7, 276.1, 12.0, 0, 411.3, "Times New Roman"], [5, 241.7, 334.6, 12.0, 0, 249.5, "Times New Roman"], [6, 241.7, 349.9, 12.0, 0, 249.5, "Times New Roman"], [7, 140.6, 411.9, 12.0, 0, 116.1, "Times New Roman"], [8, 270.2, 411.9, 12.0, 0, 220.6, "Times New Roman"], [9, 140.6, 426.4, 12.0, 0, 116.1, "Times New Roman"], [10, 270.2, 426.4, 12.0, 0, 220.6, "Times New Roman"], [11, 140.6, 441.0, 12.0, 0, 116.1, "Times New Roman"], [12, 270.2, 441.0, 12.0, 0, 220.6, "Times New Roman"], [13, 140.6, 455.5, 12.0, 0, 116.1, "Times New Roman"], [14, 270.2, 455.5, 12.0, 0, 220.6, "Times New Roman"], [15, 140.6, 470.3, 12.0, 0, 116.1, "Times New Roman"], [16, 270.2, 470.3, 12.0, 0, 220.6, "Times New Roman"], [7, 96.2, 605.8, 11.0, 0, 82.4, "Times New Roman"], [9, 96.2, 626.7, 11.0, 0, 82.4, "Times New Roman"], [11, 96.2, 647.6, 11.0, 0, 82.4, "Times New Roman"], [13, 96.2, 668.5, 11.0, 0, 82.4, "Times New Roman"], [15, 96.2, 689.4, 11.0, 0, 82.4, "Times New Roman"]], "thumb": "templates/rubric-thumb.jpg"}, "new": {"name": "Lab Report", "file": "Lab_Report.docx", "doc": "templates/new.docx", "img": "templates/new.jpg", "w": 595.3, "h": 841.9, "spots": [[0, 273.8, 246.8, 18.0, 0, 293.0, "Times New Roman"], [1, 268.8, 277.2, 18.0, 0, 298.0, "Times New Roman"], [2, 220.7, 307.5, 18.0, 0, 346.1, "Times New Roman"], [3, 222.0, 413.2, 18.0, 0, 306.0, "Times New Roman"], [4, 196.2, 437.0, 18.0, 0, 331.8, "Times New Roman"], [5, 219.7, 563.4, 18.0, 0, 308.3, "Times New Roman"], [6, 128.2, 587.2, 18.0, 0, 399.8, "Times New Roman"], [7, 163.2, 611.0, 18.0, 0, 364.8, "Times New Roman"], [8, 444.7, 736.5, 18.0, 0, 83.3, "Times New Roman"]], "thumb": "templates/new-thumb.jpg"}, "index": {"name": "Lab Report Index", "file": "Lab_Index.docx", "doc": "templates/index.docx", "img": "templates/index.jpg", "w": 595.3, "h": 841.9, "spots": [[0, 240.5, 165.5, 11.0, 1, 278.4, "Calibri"], [1, 429.1, 165.5, 11.0, 1, 90.9, "Calibri"], [2, 240.5, 210.5, 11.0, 1, 278.4, "Calibri"], [3, 429.1, 210.5, 11.0, 1, 90.8, "Calibri"], [4, 240.5, 255.5, 11.0, 1, 278.4, "Calibri"], [5, 429.1, 255.5, 11.0, 1, 90.9, "Calibri"], [6, 240.5, 300.5, 11.0, 1, 278.4, "Calibri"], [7, 429.1, 300.5, 11.0, 1, 90.8, "Calibri"], [8, 240.5, 345.5, 11.0, 1, 278.4, "Calibri"], [9, 429.1, 345.5, 11.0, 1, 90.9, "Calibri"], [10, 240.5, 390.5, 11.0, 1, 278.4, "Calibri"], [11, 429.1, 390.5, 11.0, 1, 90.8, "Calibri"], [12, 240.5, 435.5, 11.0, 1, 278.4, "Calibri"], [13, 429.1, 435.5, 11.0, 1, 90.9, "Calibri"], [14, 240.5, 480.5, 11.0, 1, 278.4, "Calibri"], [15, 429.1, 480.5, 11.0, 1, 90.8, "Calibri"], [16, 240.5, 525.5, 11.0, 1, 278.4, "Calibri"], [17, 429.1, 525.5, 11.0, 1, 90.9, "Calibri"], [18, 240.5, 570.5, 11.0, 1, 278.4, "Calibri"], [19, 429.1, 570.5, 11.0, 1, 90.8, "Calibri"], [20, 240.5, 615.5, 11.0, 1, 278.4, "Calibri"], [21, 429.1, 615.5, 11.0, 1, 90.9, "Calibri"], [22, 240.5, 660.5, 11.0, 1, 278.4, "Calibri"], [23, 429.1, 660.5, 11.0, 1, 90.8, "Calibri"]], "rows": [138.25, 183.3, 228.25, 273.3, 318.25, 363.3, 408.25, 453.3, 498.25, 543.3, 588.25, 633.3, 678.25], "thumb": "templates/index-thumb.jpg"}};
+const C=[['Course Code','Course Code:'],['Course Title','Course Title:']];
+const S=[...C,['Semester','Semester:'],['Section','Section:'],['Topic / Title','Topic/Title:']];
+const TS=[['Teacher Name','Teacher Name'],['Designation','Designation']];
+const N=[...C,['Topic','Topic:'],["Teacher's name","Teacher’s name:"],['Designation','Designation:'],["Student's name","Student’s name:"],['ID','ID:'],['Section','Section:'],['Date of Submission','Date of Submission:']];
+const F={rubric:[S,TS,5],single:[S,TS,1],new:[N,[],0],index:[[],[],12]};
+let cur,seq=0,timer;const vals={};
+const $=s=>document.querySelector(s);
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const all=(e,n)=>[...e.getElementsByTagNameNS(W,n)];
+const kids=(e,n)=>[...e.children].filter(c=>c.localName===n);
+const text=e=>all(e,'t').map(t=>t.textContent).join('').trim();
+function add(p,v,src){if(!v)return;const d=p.ownerDocument,el=n=>d.createElementNS(W,'w:'+n);
+ const r=el('r'),ref=all(src||p,'r').filter(x=>text(x)).pop();
+ const pr=ref&&kids(ref,'rPr')[0];
+ if(pr){const c=pr.cloneNode(true);['b','bCs'].forEach(n=>kids(c,n).forEach(x=>x.remove()));
+  const b=el('b');b.setAttributeNS(W,'w:val','0');const at=[...c.children].find(x=>!['rStyle','rFonts'].includes(x.localName));c.insertBefore(b,at||null);r.appendChild(c)}
+ const t=el('t');t.textContent=(src?'':' ')+v;t.setAttribute('xml:space','preserve');r.appendChild(t);p.appendChild(r)}
+async function build(){
+ const res=await fetch(T[cur].doc);if(!res.ok)throw new Error(res.status);
+  const zip=await JSZip.loadAsync(await res.arrayBuffer());
+ const d=new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'),'application/xml');
+ const [fields,teacher,rows]=F[cur],v=k=>(vals[k]||'').trim();
+ for(const p of all(d,'p')){const s=text(p);const f=fields.find(f=>s===f[1]);if(f)add(p,v(f[0]))}
+ for(const tr of all(d,'tr')){const c=kids(tr,'tc');if(!c.length)continue;const a=text(c[0]);
+  const put=(i,val)=>{if(c[i])add(kids(c[i],'p')[0],val,c[0])};
+  const tf=teacher.find(f=>a.replace(':','')===f[1]);if(tf)put(1,v(tf[0]));
+  const n=+a;if(!n||n>rows)continue;
+  if(cur==='index'){put(1,v('name'+n));put(2,v('date'+n))}
+  else{put(1,v('id'+n));if(c.length===3)put(2,v('nm'+n))}}
+ zip.file('word/document.xml',new XMLSerializer().serializeToString(d));
+ return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const imgs={};
+function bg(k){return imgs[k]||(imgs[k]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=T[k].img}))}
+function wrap(x,v,max){const out=[];let line='';
+ for(let word of v.split(/\s+/)){const t=line?line+' '+word:word;
+  if(x.measureText(t).width<=max){line=t;continue}
+  if(line)out.push(line);
+  while(word.length>1&&x.measureText(word).width>max){let n=word.length-1;while(n>1&&x.measureText(word.slice(0,n)).width>max)n--;out.push(word.slice(0,n));word=word.slice(n)}
+  line=word}
+ out.push(line);return out}
+function drawIndex(t,img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');
+ const ins=[...$('#form').querySelectorAll('input')],val=n=>(ins[n]&&ins[n].value||'').trim(),k=img.height/t.h,ys=t.rows;
+ const rows=ys.slice(1).map((b,r)=>{const sp=t.spots.find(s=>s[0]===2*r);x.font=sp[3]+'px Calibri, Carlito, sans-serif';
+  const lines=val(2*r)?wrap(x,val(2*r),sp[5]-8):[],lh=sp[3]*1.25;return{a:ys[r],b,lines,lh,extra:Math.max(0,lines.length-1)*lh}});
+ const total=rows.reduce((n,r)=>n+r.extra,0),spare=t.h-ys[ys.length-1]-36,fit=total>spare?t.h/(t.h+total-spare):1;
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.translate(c.width*(1-fit)/2,0);x.scale(fit,fit);x.scale(k,k);
+ const part=(sy,sh,dy,dh)=>x.drawImage(img,0,sy*k,img.width,sh*k,0,dy,t.w,dh===undefined?sh:dh);
+ part(0,ys[0],0);let off=0;
+ for(const r of rows){const h=r.b-r.a,e=r.extra/2,q=5,y=r.a+off;
+  part(r.a,q,y);if(e)part(r.a+q,1/k,y+q-.2,e+.4);
+  part(r.a+q,h-2*q,y+q+e);if(e)part(r.b-q,1/k,y+h-q+e-.2,e+.4);
+  part(r.b-q,q,y+h-q+2*e);r.off=off;off+=r.extra}
+ part(ys[ys.length-1],t.h-ys[ys.length-1],ys[ys.length-1]+off);
+ x.fillStyle='#000';x.textAlign='center';
+ for(const [n,px,py,size,mid,max,font] of t.spots){const r=rows[n>>1];x.font=size+'px '+font+', Carlito, sans-serif';
+  if(n%2===0)r.lines.forEach((l,i)=>x.fillText(l,px,py+r.off+i*r.lh));
+  else if(val(n))x.fillText(val(n),px,py+r.off+r.extra/2,max)}
+ return c}
+async function draw(){const k=cur,t=T[k],img=await bg(k);if(t.rows)return drawIndex(t,img);const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+ const x=c.getContext('2d');x.drawImage(img,0,0);x.scale(c.width/t.w,c.height/t.h);x.fillStyle='#000';
+ const ins=[...$('#form').querySelectorAll('input')];
+ for(const [n,px,py,size,mid,max,font] of t.spots){const v=(ins[n]&&ins[n].value||'').trim();if(!v)continue;
+  x.font=size+'px '+font+', Carlito, Tinos, serif';x.textAlign=mid?'center':'left';x.fillText(v,px,py,max)}
+ return c}
+async function preview(){const me=++seq,c=await draw();if(me===seq)$('#view').replaceChildren(c)}
+function input(k,ph){const i=document.createElement('input');i.placeholder=ph;i.value=vals[k]||'';i.oninput=()=>{vals[k]=i.value;clearTimeout(timer);timer=setTimeout(preview,400)};return i}
+function select(k){cur=k;[...$('#pick').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ const f=$('#form'),[fields,teacher,rows]=F[k];f.replaceChildren();
+ for(const [n] of [...fields,...teacher]){const l=document.createElement('label');l.append(n,input(n,''));f.append(l)}
+ for(let n=1;n<=rows;n++){const r=document.createElement('div');r.className='row';r.append(n+'.');
+  (k==='index'?[['name','Experiment name'],['date','Date']]:[['id','Student ID'],['nm','Name']]).forEach(([p,h])=>r.append(input(p+n,h)));f.append(r)}
+ preview()}
+for(const k in T){const b=document.createElement('button');b.dataset.k=k;const i=new Image();i.src=T[k].thumb;i.alt='';b.append(i,T[k].name);b.onclick=()=>select(k);$('#pick').append(b)}
+$('#dl').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await build());a.download=T[cur].file;a.click()};
+$('#pdf').onclick=async()=>{try{const t=T[cur],name=t.file.replace('.docx','.pdf'),c=await draw(),o=t.w>t.h?'l':'p';
+  const pdf=new jspdf.jsPDF({unit:'pt',format:[t.w,t.h],orientation:o,compress:true});
+  pdf.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,t.w,t.h);pdf.save(name)}
+ catch(e){alert('Could not create the PDF. Check your internet and reload the page.')}};
+select('single');
+</script></body></html>
